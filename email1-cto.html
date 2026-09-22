@@ -1,0 +1,256 @@
+<title>Custo de Ocupação</title>
+<style>
+:root{
+  --bg:#f3f1ec; --surface:#ffffff; --surface-2:#eae6dc;
+  --ink:#1e2430; --ink-dim:#5c6270; --line:#e0dccf;
+  --accent:#1c4b5e; --accent-soft:#e2edf0;
+  --gold:#a9782f;
+  --ok:#2f7a4f; --ok-soft:#e5f1e8;
+  --warn:#b3651f; --warn-soft:#faeddd;
+  --bad:#a3352f; --bad-soft:#f7e4e1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161c; --surface:#1a1f28; --surface-2:#222834;
+    --ink:#eef0f3; --ink-dim:#9aa2b1; --line:#2c3340;
+    --accent:#6fa8bf; --accent-soft:#1f3540;
+    --gold:#d4a84f;
+    --ok:#7bc99a; --ok-soft:#1c3327;
+    --warn:#e8a15f; --warn-soft:#3a2717;
+    --bad:#e08079; --bad-soft:#3a2120;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a1f28; --surface-2:#222834;
+  --ink:#eef0f3; --ink-dim:#9aa2b1; --line:#2c3340;
+  --accent:#6fa8bf; --accent-soft:#1f3540;
+  --gold:#d4a84f;
+  --ok:#7bc99a; --ok-soft:#1c3327;
+  --warn:#e8a15f; --warn-soft:#3a2717;
+  --bad:#e08079; --bad-soft:#3a2120;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); margin:0;
+  font-family:"Work Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  padding:40px 18px 60px; display:flex; justify-content:center;
+}
+.card{
+  width:100%; max-width:480px; background:var(--surface);
+  border:1px solid var(--line); border-radius:18px; padding:32px 28px;
+}
+h1{
+  font-family:"Newsreader",Georgia,serif; font-weight:600; font-size:1.7rem;
+  margin:0 0 4px; text-wrap:balance; color:var(--ink);
+}
+.sub{color:var(--ink-dim); font-size:.9rem; margin:0 0 26px; line-height:1.4}
+label{
+  display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--ink-dim); margin:16px 0 6px;
+}
+label:first-of-type{margin-top:0}
+.input-row{position:relative}
+.input-row span{
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  color:var(--ink-dim); font-size:.95rem; pointer-events:none;
+}
+input{
+  width:100%; padding:12px 14px 12px 34px; border-radius:10px;
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+  font-size:1rem; font-variant-numeric:tabular-nums; font-family:inherit;
+}
+input:focus{outline:2px solid var(--accent); outline-offset:1px}
+button{
+  width:100%; margin-top:24px; padding:13px; border:none; border-radius:10px;
+  background:var(--accent); color:#fff; font-size:.95rem; font-weight:600;
+  font-family:inherit; cursor:pointer; letter-spacing:.01em;
+}
+button:hover{opacity:.92}
+#resultado{margin-top:26px; display:none}
+.result-card{
+  border-radius:12px; padding:16px 18px; margin-top:14px; border:1px solid var(--line);
+}
+.result-card .lbl{font-size:.76rem; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.04em}
+.result-card .num{
+  font-family:"Newsreader",serif; font-weight:600; font-size:1.9rem;
+  font-variant-numeric:tabular-nums; margin-top:4px;
+}
+.result-card.economia{background:var(--warn-soft); border-color:var(--warn)}
+.result-card.economia .num{color:var(--warn)}
+.result-card.economia.ok{background:var(--ok-soft); border-color:var(--ok)}
+.result-card.economia.ok .num{color:var(--ok)}
+.cto-num{
+  font-family:"Newsreader",serif; font-weight:600; font-size:2.6rem;
+  line-height:1; font-variant-numeric:tabular-nums;
+}
+.cto-num small{font-size:1.1rem; color:var(--ink-dim); font-weight:500}
+.pill{
+  display:inline-block; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;
+  font-weight:700; padding:4px 11px; border-radius:99px; margin-bottom:10px;
+}
+.pill.ok{background:var(--ok-soft); color:var(--ok)}
+.pill.warn{background:var(--warn-soft); color:var(--warn)}
+.pill.bad{background:var(--bad-soft); color:var(--bad)}
+.bar-track{
+  height:10px; border-radius:6px; background:var(--surface-2); margin-top:16px;
+  overflow:hidden; border:1px solid var(--line);
+}
+.bar-fill{height:100%; border-radius:6px; transition:width .4s ease}
+.bar-labels{display:flex; justify-content:space-between; font-size:.72rem; color:var(--ink-dim); margin-top:4px}
+.msg{font-size:.86rem; color:var(--ink-dim); margin-top:14px; line-height:1.5}
+.foot{margin-top:28px; font-size:.8rem; color:var(--ink-dim); text-align:center; line-height:1.5}
+.tabs{display:flex; gap:8px; margin-bottom:22px; background:var(--surface-2); padding:4px; border-radius:10px; border:1px solid var(--line)}
+.tab{
+  flex:1; text-align:center; padding:9px 6px; border-radius:7px; font-size:.82rem;
+  font-weight:600; cursor:pointer; color:var(--ink-dim); user-select:none;
+}
+.tab.active{background:var(--accent); color:#fff}
+.group{display:none}
+.group.active{display:block}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap">
+
+<div class="card">
+  <h1>Qual é o seu custo de ocupação?</h1>
+  <p class="sub">Preencha os valores do boleto e o faturamento médio da loja para ver o número real.</p>
+
+  <div class="tabs">
+    <div class="tab active" id="tabDetalhado" onclick="mudarModo('detalhado')">Tenho o boleto detalhado</div>
+    <div class="tab" id="tabSimples" onclick="mudarModo('simples')">Só sei o total</div>
+  </div>
+
+  <div class="group active" id="grupoDetalhado">
+    <label for="aluguel">Aluguel mínimo (R$)</label>
+    <div class="input-row"><span>R$</span><input type="text" inputmode="decimal" class="money-input" id="aluguel" placeholder="0,00"></div>
+
+    <label for="condominio">Condomínio (R$)</label>
+    <div class="input-row"><span>R$</span><input type="text" inputmode="decimal" class="money-input" id="condominio" placeholder="0,00"></div>
+
+    <label for="fundo">Fundo de promoção (R$)</label>
+    <div class="input-row"><span>R$</span><input type="text" inputmode="decimal" class="money-input" id="fundo" placeholder="0,00"></div>
+  </div>
+
+  <div class="group" id="grupoSimples">
+    <label for="totalBoleto">Total do boleto (R$)</label>
+    <div class="input-row"><span>R$</span><input type="text" inputmode="decimal" class="money-input" id="totalBoleto" placeholder="0,00"></div>
+  </div>
+
+  <label for="venda">Venda média mensal (R$)</label>
+  <div class="input-row"><span>R$</span><input type="text" inputmode="decimal" class="money-input" id="venda" placeholder="0,00"></div>
+
+  <button onclick="calcular()">Calcular</button>
+
+  <div id="resultado">
+    <span id="pill" class="pill"></span>
+    <div class="cto-num" id="ctoNum">0<small>%</small></div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <p class="msg" id="mensagem"></p>
+
+    <div class="result-card economia" id="cardEconomia" style="display:none">
+      <div class="lbl">Saindo da margem além do necessário</div>
+      <div class="num" id="economiaValor">R$ 0/mês</div>
+    </div>
+  </div>
+
+  <p class="foot">Nos próximos dias eu te mostro o que costuma ser possível fazer com um número desses.<br><br>P.S. Se quiser conhecer um pouco mais sobre o que eu faço: <a href="https://instagram.com/juarezbusiness" style="color:var(--accent)">instagram.com/juarezbusiness</a> — se não, sem problema, segue o jogo.</p>
+</div>
+
+<script>
+function fmt(v){
+  return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function parseMoeda(str){
+  if (!str) return 0;
+  var limpo = str.replace(/\./g, '').replace(',', '.');
+  return parseFloat(limpo) || 0;
+}
+
+document.querySelectorAll('.money-input').forEach(function(input){
+  input.addEventListener('input', function(){
+    var digitos = input.value.replace(/\D/g, '');
+    if (!digitos) { input.value = ''; return; }
+    var reais = parseInt(digitos, 10) / 100;
+    input.value = reais.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  });
+});
+
+var modoAtual = 'detalhado';
+
+function mudarModo(modo){
+  modoAtual = modo;
+  document.getElementById('tabDetalhado').classList.toggle('active', modo === 'detalhado');
+  document.getElementById('tabSimples').classList.toggle('active', modo === 'simples');
+  document.getElementById('grupoDetalhado').classList.toggle('active', modo === 'detalhado');
+  document.getElementById('grupoSimples').classList.toggle('active', modo === 'simples');
+}
+
+// Fatores médios de redução observados em casos anteriores (uso interno, não exposto na tela)
+var DESCONTO_MEDIO_ALUGUEL_FUNDO = 0.40;
+var DESCONTO_MEDIO_TOTAL_SIMPLES = 0.25;
+
+function calcular(){
+  var venda = parseMoeda(document.getElementById('venda').value);
+  var total, totalEstimado;
+
+  if (modoAtual === 'detalhado') {
+    var aluguel = parseMoeda(document.getElementById('aluguel').value);
+    var condominio = parseMoeda(document.getElementById('condominio').value);
+    var fundo = parseMoeda(document.getElementById('fundo').value);
+    total = aluguel + condominio + fundo;
+    totalEstimado = (aluguel + fundo) * (1 - DESCONTO_MEDIO_ALUGUEL_FUNDO) + condominio;
+  } else {
+    total = parseMoeda(document.getElementById('totalBoleto').value);
+    totalEstimado = total * (1 - DESCONTO_MEDIO_TOTAL_SIMPLES);
+  }
+
+  if (venda <= 0) {
+    alert('Preencha a venda média (precisa ser maior que zero) para calcular.');
+    return;
+  }
+  if (total <= 0) {
+    alert('Preencha os valores do boleto para calcular.');
+    return;
+  }
+
+  var cto = total / venda;
+  var ctoPct = cto * 100;
+
+  var pill = document.getElementById('pill');
+  var mensagem = document.getElementById('mensagem');
+  var barFill = document.getElementById('barFill');
+  var cardEconomia = document.getElementById('cardEconomia');
+
+  var economiaMensal = Math.max(total - totalEstimado, 0);
+
+  if (cto <= 0.12) {
+    pill.textContent = 'Saudável';
+    pill.className = 'pill ok';
+    barFill.style.background = 'var(--ok)';
+    mensagem.textContent = 'Esse patamar está em um nível considerado saudável para a maioria dos segmentos de shopping.';
+    cardEconomia.style.display = 'none';
+  } else if (cto <= 0.20) {
+    pill.textContent = 'Atenção';
+    pill.className = 'pill warn';
+    barFill.style.background = 'var(--warn)';
+    mensagem.textContent = 'Esse patamar já é mais alto que a média saudável do setor (12%).';
+    cardEconomia.className = 'result-card economia';
+    cardEconomia.style.display = 'block';
+  } else {
+    pill.textContent = 'Alto';
+    pill.className = 'pill bad';
+    barFill.style.background = 'var(--bad)';
+    mensagem.textContent = 'Esse patamar é alto e está comprometendo a margem real da sua operação.';
+    cardEconomia.className = 'result-card economia';
+    cardEconomia.style.display = 'block';
+  }
+
+  var larguraBarra = Math.min(ctoPct / 30 * 100, 100);
+  barFill.style.width = larguraBarra + '%';
+
+  document.getElementById('ctoNum').innerHTML = ctoPct.toFixed(1) + '<small>%</small>';
+  document.getElementById('economiaValor').textContent = fmt(economiaMensal) + '/mês';
+
+  document.getElementById('resultado').style.display = 'block';
+}
+</script>
